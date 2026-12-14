@@ -4126,8 +4126,11 @@
       animation: mqMove 28s linear infinite
     }
 
-    footer.note.marquee:hover .mq-track {
-      animation-play-state: paused
+    /* v7.5.2: chỉ máy có chuột mới dừng khi rê chuột; điện thoại dùng chạm để dừng/chạy (tránh :hover bị kẹt sau khi chạm) */
+    @media (hover: hover) and (pointer: fine) {
+      footer.note.marquee:hover .mq-track {
+        animation-play-state: paused
+      }
     }
 
     .mq-item {
@@ -5377,28 +5380,13 @@
         scroll-behavior: auto !important
       }
 
-      .mq-track {
-        animation: none !important;
-        transform: none !important;
-        display: block;
-        width: auto
-      }
-
-      footer.note.marquee {
-        white-space: normal;
-        text-align: center;
-        -webkit-mask-image: none;
-        mask-image: none
-      }
-
-      .mq-item {
-        display: inline;
-        padding: 0
-      }
-
-      .mq-item[aria-hidden="true"],
-      .mq-ic {
-        display: none
+      /* v7.5.2 — nhiều điện thoại Android tự bật "xoá hiệu ứng động" (tiết kiệm pin, trợ năng), trước đây làm chữ chân trang
+         đứng yên. Nay chữ vẫn chạy phải → trái nhưng chậm gấp đôi (60 giây/vòng), không nhấp nháy, không đổi màu; chạm để dừng. */
+      footer.note.marquee .mq-track {
+        animation-name: mqMove !important;
+        animation-duration: 60s !important;
+        animation-timing-function: linear !important;
+        animation-iteration-count: infinite !important
       }
 
       .confetti,
@@ -6103,8 +6091,8 @@
       50% { opacity: .5; filter: none }
     }
 
-    footer.note.marquee.paused .mq-txt,
-    footer.note.marquee:hover .mq-txt { animation-play-state: paused }
+    footer.note.marquee.paused .mq-txt { animation-play-state: paused }
+    @media (hover: hover) and (pointer: fine) { footer.note.marquee:hover .mq-txt { animation-play-state: paused } }
 
     /* ---------- Thanh vị trí + điểm trong màn trạm ---------- */
     .hudrow {
@@ -11808,7 +11796,8 @@
     const GAME_URL_HOME = 'https://sanchoitoan.github.io/khovan3d/';
     const GAME_URL = (() => { try { if (location.protocol === 'https:' && /\.github\.io$/i.test(location.hostname)) return location.origin + location.pathname.replace(/[^/]*$/, ''); } catch (e) { } return GAME_URL_HOME; })();
     const GAME_LINK = GAME_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');   // dạng hiển thị gọn: sanchoitoan.github.io/khovan3d
-    const GAME_VER = 'v7.5.1';
+    const GAME_VER = 'v7.5.2';
+    const STATE_OK = [GAME_VER, 'v7.5.1'];   // v7.5.2 chỉ sửa giao diện: màn đang chơi dở ở v7.5.1 vẫn khôi phục được
     const SUBJECT_TAG = 'Toán 12 · KNTT';
     let TOPIC = 'Vectơ và hệ trục tọa độ trong không gian';     // v7.0: đặt lại theo bài học đang chọn (applyLessonContent)
     const TEACHER_NAME = 'LUÔNG TRƯƠNG';
@@ -13481,7 +13470,7 @@
       $('playView').style.display = ''; $('wsView').style.display = 'none';
       if (cur && cur.viewTask) { A = 0.9; E = 0.5; }      // v7.1: rời trạm “xoay góc nhìn” ⇒ trả camera về mặc định
       cur = LEVELS[i];
-      if (!fresh && G.st && G.st.i === i && G.st.k === cur.key && G.st.v === GAME_VER && G.st.s && G.st.s.d) { st = G.st.s; st.won = false; st.drag = false; }   // khôi phục đúng dữ liệu màn đang chơi
+      if (!fresh && G.st && G.st.i === i && G.st.k === cur.key && STATE_OK.includes(G.st.v) && G.st.s && G.st.s.d) { st = G.st.s; st.won = false; st.drag = false; }   // khôi phục đúng dữ liệu màn đang chơi
       else { st = cur.init(); st.won = false; st.solBefore = !!G.sols[i]; }
       try { cur.box(st); cur.text(st); cur.tiles(st); cur.ctrl(st); cur.check(st); } catch (e) { st = cur.init(); st.won = false; st.solBefore = !!G.sols[i]; }
       if (cur.onEnter) { try { cur.onEnter(st); } catch (e) { } }      // v7.1: trạm tự chuẩn bị (đặt lại camera, dừng đồng hồ…)
